@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northwind Sales Analytics | Northwind Analytics</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+:root{--bg:#f4f8ff;--panel:#ffffff;--panel2:#edf4ff;--line:#d8e5f5;
+--text:#172b4d;--muted:#61748f;--blue:#2563eb;--cyan:#0ea5e9;
+--purple:#647de8;--green:#16865b}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:linear-gradient(135deg,#f7faff 0%,#eaf3ff 55%,#f8fbff 100%);
+color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;line-height:1.55}
+a{color:inherit;text-decoration:none}
+.topbar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;
+align-items:center;gap:18px;padding:16px max(5vw,20px);background:#ffffffed;
+backdrop-filter:blur(14px);border-bottom:1px solid var(--line);box-shadow:0 4px 18px #2448750b}
+.brand{font-weight:800;letter-spacing:.04em;color:#17345d}.brand b{color:var(--blue)}
+.nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.nav a{padding:8px 12px;border-radius:10px;color:#536985;font-size:13px}
+.nav a:hover,.nav a.active{background:#e3efff;color:#174ea6}
+.nav .pdf-link{background:#2563eb;color:#fff;font-weight:700;border:0;cursor:pointer;
+padding:8px 14px;border-radius:10px;font-size:13px;font-family:inherit}
+.nav .pdf-link:hover{background:#1d4fc4}
+.wrap{width:min(1180px,92%);margin:auto}
+.hero{position:relative;overflow:hidden;padding:64px 0 82px;background:linear-gradient(115deg,#e8f2ff,#f8fbff 65%,#e5f5ff)}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;filter:blur(2px);
+pointer-events:none;animation:float 9s ease-in-out infinite}
+.hero:before{width:300px;height:300px;right:4%;top:-100px;background:#278bff18}
+.hero:after{width:180px;height:180px;left:8%;bottom:-90px;background:#42b8e51c;animation-delay:-4s}
+.eyebrow{color:#1764c0;font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+h1{font-size:clamp(34px,5vw,58px);line-height:1.08;margin:12px 0;color:#142e52}
+.hero p{color:#526985;max-width:700px}
+.hero-content{position:relative;z-index:1}
+.date{font-size:13px;color:#7186a3}
+.button{display:inline-flex;align-items:center;gap:9px;margin-top:18px;padding:13px 20px;
+border:0;cursor:pointer;font-family:inherit;font-size:15px;
+border-radius:12px;background:linear-gradient(110deg,#2563eb,#38a9e8);color:white;
+font-weight:800;box-shadow:0 10px 25px #2563eb25;transition:.25s}
+.button:hover{transform:translateY(-3px);box-shadow:0 16px 35px #2563eb35}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:-34px;position:relative;z-index:2}
+.kpi{padding:22px;border-radius:17px;background:linear-gradient(145deg,#ffffff,#f5f9ff);
+border:1px solid var(--line);box-shadow:0 12px 30px #23487512;transition:.25s}
+.kpi:hover{transform:translateY(-5px);border-color:#8bb8f5}
+.kpi span{display:block;color:#61748f;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.kpi strong{display:block;font-size:clamp(20px,2.4vw,29px);margin:8px 0;color:#174ea6}
+.kpi small{color:#7186a3}
+.section{margin:52px 0}
+.section-title{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.section-title:before{content:"";width:4px;height:28px;border-radius:5px;background:#2563eb}
+h2{font-size:24px;margin:0;color:#17345d}
+.subtitle{color:var(--muted);margin:0 0 20px}
+.note{color:var(--muted);font-size:14px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.panel{min-width:0;padding:22px;border:1px solid var(--line);border-radius:17px;
+background:#ffffff;box-shadow:0 10px 28px #2348750c;transition:.25s;overflow:hidden}
+.panel:hover{border-color:#9bbff0;transform:translateY(-3px)}
+.panel h3{margin:0 0 14px;font-size:14px;color:#315477;letter-spacing:.06em;text-transform:uppercase}
+.plot{width:100%;min-height:300px}
+.insights{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.insight{display:flex;gap:12px;padding:18px;border:1px solid #d4e5fb;border-radius:14px;
+background:linear-gradient(135deg,#f5f9ff,#eaf3ff);color:#294565;min-height:95px}
+.insight p{margin:0;font-size:14px}.spark{color:#2563eb;font-size:20px}
+.table-wrap{overflow-x:auto}
+.data-table{width:100%;border-collapse:collapse;font-size:13px;background:white}
+.data-table th{text-align:left;color:#174ea6;background:#e8f1ff;padding:12px}
+.data-table td{padding:12px;border-bottom:1px solid #e3ebf5;color:#294565}
+.data-table tr:hover td{background:#f2f7ff}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.report-card{padding:24px;border:1px solid var(--line);border-radius:18px;
+background:linear-gradient(145deg,#ffffff,#f0f6ff);transition:.25s;box-shadow:0 10px 25px #2348750b}
+.report-card:hover{transform:translateY(-6px);border-color:#8bb8f5;box-shadow:0 15px 30px #2563eb18}
+.report-card .number{font-size:12px;color:#2563eb;letter-spacing:.15em}
+.report-card h3{font-size:22px;margin:12px 0 6px;color:#17345d}
+.report-card p{color:#61748f;font-size:14px;min-height:48px}
+footer{margin-top:65px;padding:25px 0;border-top:1px solid var(--line);color:#7186a3;font-size:12px}
+.reveal{opacity:0;transform:translateY(22px);animation:reveal .75s ease forwards}
+.reveal:nth-child(2){animation-delay:.1s}.reveal:nth-child(3){animation-delay:.2s}
+@keyframes reveal{to{opacity:1;transform:translateY(0)}}
+@keyframes float{50%{transform:translate(-20px,24px)}}
+@media(max-width:850px){.kpis{grid-template-columns:repeat(2,1fr)}.insights{grid-template-columns:1fr}
+.cards{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.topbar{align-items:flex-start;flex-direction:column}}
+@media(max-width:520px){.kpis{grid-template-columns:1fr 1fr}.kpi{padding:15px}.nav a{padding:6px 8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+
+/* ---------- PRINT / SAVE AS PDF ---------- */
+@page{size:A4 landscape;margin:10mm}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .topbar,.no-print,.button{display:none!important}
+  html,body{background:#fff!important}
+  .hero{padding:18px 0 28px;background:#eaf3ff!important}
+  .hero:before,.hero:after{display:none}
+  h1{font-size:30px}
+  .kpis{margin-top:12px}
+  .reveal{opacity:1!important;transform:none!important;animation:none!important}
+  .panel,.kpi,.insight,.report-card{box-shadow:none!important;transform:none!important}
+  .section{margin:22px 0;break-inside:avoid-page}
+  .panel,.kpi,.insight,.data-table tr{break-inside:avoid}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .insights{grid-template-columns:repeat(3,1fr)}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  footer{margin-top:20px}
+}
+</style>
+</head>
+<body>
+<nav class="topbar"><a class="brand" href="index.html">NORTHWIND <b>ANALYTICS</b></a>
+<div class="nav"><a class='active' href='index.html'>Home</a><a class='' href='northwind_report.html'>Sales</a><a class='' href='customers_report.html'>Customers</a><a class='' href='products_report.html'>Products</a></div></nav>
+<header class="hero"><div class="wrap hero-content">
+<div class="eyebrow">Northwind Database • Analytics Dashboard</div>
+<h1>Northwind Sales Analytics</h1><p>A multi-report analytics dashboard built from the Northwind PostgreSQL database.</p>
+<div class="date">Generated on December 13, 2026</div>
+</div></header>
+<main class="wrap">
+<div class="kpis">
+<div class='kpi reveal'><span>Total Revenue</span><strong>$1,265,792.95</strong><small>Across all joined order lines</small></div>
+<div class='kpi reveal'><span>Total Orders</span><strong>830</strong><small>Unique orders</small></div>
+<div class='kpi reveal'><span>Customers</span><strong>89</strong><small>Unique customers</small></div>
+<div class='kpi reveal'><span>Products</span><strong>77</strong><small>Unique products</small></div>
+</div>
+<section class="section"><div class="section-title"><h2>Explore the Reports</h2></div>
+<p class="subtitle">Choose a report to explore the Northwind business from a different angle. Each report has a Save PDF button.</p>
+<div class="cards">
+<a class="report-card reveal" href="northwind_report.html"><div class="number">REPORT 01</div>
+<h3>Sales Performance ↗</h3><p>Revenue trends, orders, categories, countries and employee performance.</p>
+<span class="eyebrow">Open Sales Report</span></a>
+<a class="report-card reveal" href="customers_report.html"><div class="number">REPORT 02</div>
+<h3>Customer Analytics ↗</h3><p>Top customers, repeat customers and customer distribution by country.</p>
+<span class="eyebrow">Open Customers Report</span></a>
+<a class="report-card reveal" href="products_report.html"><div class="number">REPORT 03</div>
+<h3>Product Analytics ↗</h3><p>Top products by revenue and quantity, plus category performance.</p>
+<span class="eyebrow">Open Products Report</span></a>
+</div></section>
+<section class="section"><div class="section-title"><h2>Business Snapshot</h2></div>
+<div class="insights"><div class='insight'><span class='spark'>✦</span><p>Beverages is the highest-revenue category, generating $267,868.16.</p></div><div class='insight'><span class='spark'>✦</span><p>88 customers placed more than one order (98.9% of all customers).</p></div><div class='insight'><span class='spark'>✦</span><p>Côte de Blaye is the top product by revenue with $141,396.73.</p></div></div>
+</section>
+</main>
+<footer class="wrap">Northwind Analytics Dashboard · Built with Python, PostgreSQL, Pandas and Plotly</footer>
+<script>
+function resizeCharts(){
+  if(!window.Plotly) return;
+  document.querySelectorAll('.js-plotly-plot').forEach(function(g){
+    try{ Plotly.Plots.resize(g); }catch(e){}
+  });
+}
+function savePDF(){
+  resizeCharts();
+  setTimeout(function(){ window.print(); }, 350);
+}
+window.addEventListener('beforeprint', resizeCharts);
+window.addEventListener('afterprint', resizeCharts);
+</script>
+</body></html>
